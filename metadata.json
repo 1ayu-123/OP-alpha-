@@ -1,0 +1,6 @@
+{
+  "name": "Operation Alpha",
+  "description": "R&AW tactical command center and radar tracking system for Maharashtra SSC Class 10 Board preparation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

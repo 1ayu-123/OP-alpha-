@@ -1,0 +1,40 @@
+<resources>
+    <string name="app_name">Operation Alpha</string>
+
+    <!-- Navigation -->
+    <string name="nav_command">Command</string>
+    <string name="nav_radar">Radar</string>
+    <string name="nav_syllabus">Syllabus</string>
+    <string name="nav_tapasya">Tapasya</string>
+    <string name="nav_planner">Ops</string>
+
+    <!-- Header & Status -->
+    <string name="mission_title">OPERATION ALPHA</string>
+    <string name="mission_subtitle">R&amp;AW TACTICAL COMMAND CENTER</string>
+    <string name="badge_classified">[CLASSIFIED]</string>
+    <string name="badge_active">[ACTIVE MISSION]</string>
+    <string name="badge_verified">[INTEL VERIFIED]</string>
+    <string name="badge_locked">[TARGET LOCKED]</string>
+    <string name="badge_alert">[RED ALERT]</string>
+    <string name="badge_amber">[AMBER INTEL]</string>
+    <string name="badge_cleared">[GREEN CLEARED]</string>
+    <string name="badge_executed">[EXECUTED]</string>
+
+    <!-- Phase Countdowns -->
+    <string name="phase1_label">PHASE 1 // PRACTICALS &amp; ORALS</string>
+    <string name="phase1_date">JAN 25, 2027</string>
+    <string name="phase2_label">PHASE 2 // SSC BOARD THEORY</string>
+    <string name="phase2_date">FEB 15, 2027</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_command_hero">Tactical radar command center background</string>
+    <string name="cd_radar_scope">Interactive SSC Board tactical tracking radar</string>
+    <string name="cd_export_intel">Export JSON intel backup</string>
+    <string name="cd_import_intel">Import JSON intel backup</string>
+    <string name="cd_reset_intel">Reset all mission data</string>
+    <string name="cd_sound_toggle">Toggle tactical audio cues</string>
+    <string name="cd_vault_open">Open Strategy Vault</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_add_item">Add new item</string>
+    <string name="cd_delete_item">Delete item</string>
+</resources>

@@ -1,0 +1,146 @@
+{
+  "databaseId": "ai-studio-android-operatio-500012cb-7ae1-4a6f-94ba-ad51bf38f31d",
+  "projectId": "gen-lang-client-0307771010",
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Operative profile, progression XP, character class, streak, and theme preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "callsign": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "totalXp": { "type": "integer", "minimum": 0, "maximum": 10000000 },
+        "characterClass": { "type": "string", "enum": ["STRATEGIST", "SNIPER", "RECON", "COMMANDER"] },
+        "themeMode": { "type": "string", "enum": ["RAW_TACTICAL", "SPACE_MISSION"] },
+        "streakDays": { "type": "integer", "minimum": 0, "maximum": 36500 },
+        "soundEnabled": { "type": "boolean" },
+        "lastActiveDay": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["userId", "callsign", "totalXp", "characterClass", "themeMode", "streakDays", "soundEnabled", "lastActiveDay", "createdAt", "updatedAt"]
+    },
+    "SyllabusChapter": {
+      "title": "SyllabusChapter",
+      "description": "Maharashtra SSC Class 10 syllabus chapter progress and notes.",
+      "type": "object",
+      "properties": {
+        "subjectCode": { "type": "string", "enum": ["ALGEBRA", "GEOMETRY", "SCIENCE_1", "SCIENCE_2", "LANG_SS", "PRACTICAL"] },
+        "chapterNumber": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "topics": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["UNEXPLORED", "IN_PROGRESS", "MASTERED"] },
+        "priorityWeight": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["subjectCode", "chapterNumber", "title", "topics", "status", "priorityWeight", "notes", "createdAt", "updatedAt"]
+    },
+    "FocusSession": {
+      "title": "FocusSession",
+      "description": "Completed Tapasya focus or board simulation session debrief.",
+      "type": "object",
+      "properties": {
+        "modeCode": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "subjectCode": { "type": "string", "enum": ["ALGEBRA", "GEOMETRY", "SCIENCE_1", "SCIENCE_2", "LANG_SS", "PRACTICAL"] },
+        "chapterTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "durationMinutes": { "type": "integer", "minimum": 1, "maximum": 600 },
+        "debriefNote": { "type": "string", "maxLength": 2000 },
+        "completedAtMillis": { "type": "integer", "minimum": 0 },
+        "createdAt": { "type": "timestamp" }
+      },
+      "required": ["modeCode", "subjectCode", "chapterTitle", "durationMinutes", "debriefNote", "completedAtMillis", "createdAt"]
+    },
+    "ScheduleBlock": {
+      "title": "ScheduleBlock",
+      "description": "Hourly block in the 24-hour tactical mission timeline.",
+      "type": "object",
+      "properties": {
+        "hourIndex": { "type": "integer", "minimum": 0, "maximum": 23 },
+        "timeLabel": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "missionTitle": { "type": "string", "maxLength": 160 },
+        "subjectTag": { "type": "string", "maxLength": 40 },
+        "executed": { "type": "boolean" },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["hourIndex", "timeLabel", "missionTitle", "subjectTag", "executed", "createdAt", "updatedAt"]
+    },
+    "StickyNote": {
+      "title": "StickyNote",
+      "description": "Tactical sticky board note in Red Alert, Amber Intel, or Green Cleared zone.",
+      "type": "object",
+      "properties": {
+        "zone": { "type": "string", "enum": ["RED_ALERT", "AMBER_INTEL", "GREEN_CLEARED"] },
+        "subjectCode": { "type": "string", "enum": ["ALGEBRA", "GEOMETRY", "SCIENCE_1", "SCIENCE_2", "LANG_SS", "PRACTICAL"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["zone", "subjectCode", "title", "body", "createdAt", "updatedAt"]
+    },
+    "StrategyItem": {
+      "title": "StrategyItem",
+      "description": "Paper presentation and exam strategy vault checklist item.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "ruleTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "ruleDetail": { "type": "string", "maxLength": 1000 },
+        "checked": { "type": "boolean" },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["category", "ruleTitle", "ruleDetail", "checked", "createdAt", "updatedAt"]
+    },
+    "RadarTrack": {
+      "title": "RadarTrack",
+      "description": "Custom target tracked on the interactive tactical radar scope.",
+      "type": "object",
+      "properties": {
+        "callsign": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subjectCode": { "type": "string", "enum": ["ALGEBRA", "GEOMETRY", "SCIENCE_1", "SCIENCE_2", "LANG_SS", "PRACTICAL"] },
+        "threatLevel": { "type": "string", "enum": ["CRITICAL", "HIGH", "MODERATE", "SECURED"] },
+        "angleDeg": { "type": "number", "minimum": 0, "maximum": 360 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "pingCount": { "type": "integer", "minimum": 0, "maximum": 1000000 },
+        "createdAt": { "type": "timestamp" },
+        "updatedAt": { "type": "timestamp" }
+      },
+      "required": ["callsign", "title", "subjectCode", "threatLevel", "angleDeg", "notes", "pingCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private operative profile owned strictly by the authenticated user."
+    },
+    "/users/{userId}/syllabus/{chapterKey}": {
+      "schema": "SyllabusChapter",
+      "description": "User-scoped syllabus chapter tracker."
+    },
+    "/users/{userId}/focusSessions/{sessionId}": {
+      "schema": "FocusSession",
+      "description": "User-scoped Tapasya focus sessions."
+    },
+    "/users/{userId}/scheduleBlocks/{hourKey}": {
+      "schema": "ScheduleBlock",
+      "description": "User-scoped 24-hour tactical timeline blocks."
+    },
+    "/users/{userId}/stickyNotes/{noteId}": {
+      "schema": "StickyNote",
+      "description": "User-scoped sticky board notes."
+    },
+    "/users/{userId}/strategyItems/{itemKey}": {
+      "schema": "StrategyItem",
+      "description": "User-scoped strategy vault checklist items."
+    },
+    "/users/{userId}/radarTracks/{trackId}": {
+      "schema": "RadarTrack",
+      "description": "User-scoped custom radar tracks."
+    }
+  }
+}

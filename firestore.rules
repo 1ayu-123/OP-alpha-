@@ -1,0 +1,278 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 1: Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSubject(code) {
+      return code is string && code in ['ALGEBRA', 'GEOMETRY', 'SCIENCE_1', 'SCIENCE_2', 'LANG_SS', 'PRACTICAL'];
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // Schema validators
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'userId', 'callsign', 'totalXp', 'characterClass', 'themeMode',
+        'streakDays', 'soundEnabled', 'lastActiveDay', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'userId', 'callsign', 'totalXp', 'characterClass', 'themeMode',
+        'streakDays', 'soundEnabled', 'lastActiveDay', 'createdAt', 'updatedAt'
+      ])
+      && data.userId == userId
+      && data.callsign is string && data.callsign.size() >= 1 && data.callsign.size() <= 40
+      && data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000
+      && data.characterClass is string && data.characterClass in ['STRATEGIST', 'SNIPER', 'RECON', 'COMMANDER']
+      && data.themeMode is string && data.themeMode in ['RAW_TACTICAL', 'SPACE_MISSION']
+      && data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 36500
+      && data.soundEnabled is bool
+      && data.lastActiveDay is string && data.lastActiveDay.size() <= 20
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSyllabusChapter(data) {
+      return data.keys().hasAll([
+        'subjectCode', 'chapterNumber', 'title', 'topics', 'status',
+        'priorityWeight', 'notes', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'subjectCode', 'chapterNumber', 'title', 'topics', 'status',
+        'priorityWeight', 'notes', 'createdAt', 'updatedAt'
+      ])
+      && isValidSubject(data.subjectCode)
+      && data.chapterNumber is int && data.chapterNumber >= 1 && data.chapterNumber <= 100
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+      && data.topics is string && data.topics.size() <= 600
+      && data.status is string && data.status in ['UNEXPLORED', 'IN_PROGRESS', 'MASTERED']
+      && data.priorityWeight is int && data.priorityWeight >= 1 && data.priorityWeight <= 5
+      && data.notes is string && data.notes.size() <= 2000
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFocusSession(data) {
+      return data.keys().hasAll([
+        'modeCode', 'subjectCode', 'chapterTitle', 'durationMinutes',
+        'debriefNote', 'completedAtMillis', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'modeCode', 'subjectCode', 'chapterTitle', 'durationMinutes',
+        'debriefNote', 'completedAtMillis', 'createdAt'
+      ])
+      && data.modeCode is string && data.modeCode.size() >= 1 && data.modeCode.size() <= 32
+      && isValidSubject(data.subjectCode)
+      && data.chapterTitle is string && data.chapterTitle.size() >= 1 && data.chapterTitle.size() <= 180
+      && data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 600
+      && data.debriefNote is string && data.debriefNote.size() <= 2000
+      && data.completedAtMillis is int && data.completedAtMillis >= 0
+      && isValidTimestamp(data.createdAt);
+    }
+
+    function isValidScheduleBlock(data) {
+      return data.keys().hasAll([
+        'hourIndex', 'timeLabel', 'missionTitle', 'subjectTag',
+        'executed', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'hourIndex', 'timeLabel', 'missionTitle', 'subjectTag',
+        'executed', 'createdAt', 'updatedAt'
+      ])
+      && data.hourIndex is int && data.hourIndex >= 0 && data.hourIndex <= 23
+      && data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 32
+      && data.missionTitle is string && data.missionTitle.size() <= 160
+      && data.subjectTag is string && data.subjectTag.size() <= 40
+      && data.executed is bool
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStickyNote(data) {
+      return data.keys().hasAll([
+        'zone', 'subjectCode', 'title', 'body', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'zone', 'subjectCode', 'title', 'body', 'createdAt', 'updatedAt'
+      ])
+      && data.zone is string && data.zone in ['RED_ALERT', 'AMBER_INTEL', 'GREEN_CLEARED']
+      && isValidSubject(data.subjectCode)
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+      && data.body is string && data.body.size() <= 1500
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStrategyItem(data) {
+      return data.keys().hasAll([
+        'category', 'ruleTitle', 'ruleDetail', 'checked', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'category', 'ruleTitle', 'ruleDetail', 'checked', 'createdAt', 'updatedAt'
+      ])
+      && data.category is string && data.category.size() >= 1 && data.category.size() <= 64
+      && data.ruleTitle is string && data.ruleTitle.size() >= 1 && data.ruleTitle.size() <= 160
+      && data.ruleDetail is string && data.ruleDetail.size() <= 1000
+      && data.checked is bool
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRadarTrack(data) {
+      return data.keys().hasAll([
+        'callsign', 'title', 'subjectCode', 'threatLevel',
+        'angleDeg', 'notes', 'pingCount', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'callsign', 'title', 'subjectCode', 'threatLevel',
+        'angleDeg', 'notes', 'pingCount', 'createdAt', 'updatedAt'
+      ])
+      && data.callsign is string && data.callsign.size() >= 1 && data.callsign.size() <= 24
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+      && isValidSubject(data.subjectCode)
+      && data.threatLevel is string && data.threatLevel in ['CRITICAL', 'HIGH', 'MODERATE', 'SECURED']
+      && (data.angleDeg is number || data.angleDeg is int) && data.angleDeg >= 0 && data.angleDeg <= 360
+      && data.notes is string && data.notes.size() <= 1000
+      && data.pingCount is int && data.pingCount >= 0 && data.pingCount <= 1000000
+      && isValidTimestamp(data.createdAt)
+      && isValidTimestamp(data.updatedAt);
+    }
+
+    // User profile (no public list)
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'callsign', 'totalXp', 'characterClass', 'themeMode',
+          'streakDays', 'soundEnabled', 'lastActiveDay', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId);
+
+      // Subcollection: Syllabus Chapters
+      match /syllabus/{chapterKey} {
+        allow get: if isOwner(userId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isOwner(userId)
+          && isValidId(chapterKey)
+          && isValidSyllabusChapter(incoming());
+        allow update: if isOwner(userId)
+          && isValidSyllabusChapter(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'notes', 'priorityWeight', 'topics', 'title', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId);
+      }
+
+      // Subcollection: Focus Sessions
+      match /focusSessions/{sessionId} {
+        allow get: if isOwner(userId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isOwner(userId)
+          && isValidId(sessionId)
+          && isValidFocusSession(incoming());
+        allow update: if false;
+        allow delete: if isOwner(userId);
+      }
+
+      // Subcollection: 24h Schedule Blocks
+      match /scheduleBlocks/{hourKey} {
+        allow get: if isOwner(userId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isOwner(userId)
+          && isValidId(hourKey)
+          && isValidScheduleBlock(incoming());
+        allow update: if isOwner(userId)
+          && isValidScheduleBlock(incoming())
+          && incoming().hourIndex == existing().hourIndex
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'timeLabel', 'missionTitle', 'subjectTag', 'executed', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId);
+      }
+
+      // Subcollection: Sticky Notes
+      match /stickyNotes/{noteId} {
+        allow get: if isOwner(userId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isOwner(userId)
+          && isValidId(noteId)
+          && isValidStickyNote(incoming());
+        allow update: if isOwner(userId)
+          && isValidStickyNote(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'zone', 'subjectCode', 'title', 'body', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId);
+      }
+
+      // Subcollection: Strategy Vault Items
+      match /strategyItems/{itemKey} {
+        allow get: if isOwner(userId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isOwner(userId)
+          && isValidId(itemKey)
+          && isValidStrategyItem(incoming());
+        allow update: if isOwner(userId)
+          && isValidStrategyItem(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'category', 'ruleTitle', 'ruleDetail', 'checked', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId);
+      }
+
+      // Subcollection: Custom Radar Tracks
+      match /radarTracks/{trackId} {
+        allow get: if isOwner(userId);
+        allow list: if isSignedIn() && request.auth.uid == userId;
+        allow create: if isOwner(userId)
+          && isValidId(trackId)
+          && isValidRadarTrack(incoming());
+        allow update: if isOwner(userId)
+          && isValidRadarTrack(incoming())
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'callsign', 'title', 'subjectCode', 'threatLevel',
+            'angleDeg', 'notes', 'pingCount', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}
